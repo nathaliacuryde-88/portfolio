@@ -64,6 +64,16 @@ The site can be edited live from `/admin.html` once connected to Supabase.
 
 The public site reads from Supabase when configured and **falls back to `content.js`** if it's empty or unreachable, so it never breaks.
 
+## Rechnungen (invoices)
+
+Open **`/rechnung.html`** (not linked from the site, `noindex`). Fill in the form on the
+left; the A4 preview on the right follows the Koto letter / portfolio PDFs (Rethink Sans, black header rule, spaced grey labels).
+**PDF speichern** opens the print dialog — choose *Als PDF speichern*, paper A4,
+margins *none*, background graphics on.
+
+Invoices, clients and your own data (IBAN, Steuernummer…) are stored **only in the
+browser** (`localStorage`), never in this repository. Use *Backup → Export JSON* now and then.
+
 ## Deploy
 It's static, so any host works: **GitHub Pages**, **Netlify**, or **Vercel** —
 just point them at this folder. No configuration needed.

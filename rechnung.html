@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="robots" content="noindex" />
+  <title>Rechnung — Nathalia Cury</title>
+  <link rel="icon" type="image/svg+xml" href="assets/favicon-nc.svg?v=4" />
+  <link href="https://fonts.googleapis.com/css2?family=Rethink+Sans:ital,wght@0,400..800;1,400..700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/rechnung.css" />
+</head>
+<body>
+  <aside class="panel" id="panel">
+    <header class="panel__head">
+      <div class="brand">NC <span>Rechnungen</span></div>
+      <div class="actions">
+        <button class="btn btn--primary" id="btn-pdf">PDF speichern</button>
+      </div>
+    </header>
+
+    <div class="panel__body">
+      <!-- archive -->
+      <details class="sec" open>
+        <summary>Rechnungen <small id="arch-count"></small></summary>
+        <div class="row row--btns">
+          <button class="btn" id="btn-new">+ Neue Rechnung</button>
+          <button class="btn" id="btn-dup">Duplizieren</button>
+          <button class="btn btn--ghost" id="btn-del">Löschen</button>
+        </div>
+        <ul class="archive" id="archive"></ul>
+      </details>
+
+      <!-- invoice -->
+      <details class="sec" open>
+        <summary>Rechnung</summary>
+        <div class="grid2">
+          <label>Rechnungsnummer<input data-f="number" /></label>
+          <label>Rechnungsdatum<input type="date" data-f="date" /></label>
+          <label>Leistung von<input type="date" data-f="periodFrom" /></label>
+          <label>Leistung bis<input type="date" data-f="periodTo" /></label>
+          <label>Zahlungsziel (Tage)<input type="number" min="0" data-f="dueDays" /></label>
+          <label>Umsatzsteuer
+            <select data-f="vatMode">
+              <option value="kur">§ 19 UStG (Kleinunternehmer)</option>
+              <option value="19">19 % USt</option>
+              <option value="7">7 % USt</option>
+            </select>
+          </label>
+        </div>
+      </details>
+
+      <!-- client -->
+      <details class="sec" open>
+        <summary>Rechnungsempfänger</summary>
+        <label>Gespeicherte Kunden
+          <select id="client-pick"><option value="">— auswählen —</option></select>
+        </label>
+        <label>Name / Firma<input data-f="client.name" /></label>
+        <label>Ansprechpartner<input data-f="client.contact" /></label>
+        <label>Adresse<textarea rows="3" data-f="client.address" placeholder="Straße Nr.&#10;PLZ Stadt&#10;Land"></textarea></label>
+        <label>USt-IdNr. (optional)<input data-f="client.vatId" /></label>
+        <div class="row row--btns"><button class="btn" id="btn-save-client">Kunde speichern</button></div>
+      </details>
+
+      <!-- items -->
+      <details class="sec" open>
+        <summary>Leistungen</summary>
+        <div class="items" id="items"></div>
+        <div class="row row--btns">
+          <button class="btn" id="btn-add-item">+ Position</button>
+        </div>
+        <label>Hinweis unter den Positionen (optional)<textarea rows="2" data-f="note"></textarea></label>
+      </details>
+
+      <!-- sender -->
+      <details class="sec">
+        <summary>Meine Daten <small>gilt für alle Rechnungen</small></summary>
+        <label>Name<input data-p="name" /></label>
+        <label>Adresse<textarea rows="3" data-p="address"></textarea></label>
+        <div class="grid2">
+          <label>E-Mail<input data-p="email" /></label>
+          <label>Telefon<input data-p="phone" /></label>
+          <label>Website<input data-p="web" /></label>
+          <label>Steuernummer<input data-p="taxId" /></label>
+          <label>USt-IdNr. (optional)<input data-p="vatId" /></label>
+          <label>Bank<input data-p="bank" /></label>
+          <label>Kontoinhaber<input data-p="holder" /></label>
+          <label>BIC<input data-p="bic" /></label>
+        </div>
+        <label>IBAN<input data-p="iban" /></label>
+        <label>Schlusssatz<input data-p="thanks" /></label>
+      </details>
+
+      <!-- backup -->
+      <details class="sec">
+        <summary>Backup</summary>
+        <p class="hint">Alles wird nur in diesem Browser gespeichert (nicht im Repository). Exportiere ab und zu ein Backup.</p>
+        <div class="row row--btns">
+          <button class="btn" id="btn-export">Export JSON</button>
+          <label class="btn">Import JSON<input type="file" accept="application/json" id="file-import" hidden /></label>
+        </div>
+      </details>
+    </div>
+  </aside>
+
+  <main class="stage" id="stage">
+    <div class="sheet-wrap" id="sheet-wrap">
+      <article class="sheet" id="sheet"></article>
+    </div>
+  </main>
+
+  <div class="toast" id="toast"></div>
+  <script src="js/rechnung.js"></script>
+</body>
+</html>
