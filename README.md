@@ -67,7 +67,7 @@ The public site reads from Supabase when configured and **falls back to `content
 ## Rechnungen (invoices)
 
 Open **`/rechnung.html`** (not linked from the site, `noindex`). Fill in the form on the
-left; the A4 preview on the right uses the same grid and type as the CV PDF.
+left; the A4 preview on the right follows the Koto letter / portfolio PDFs (Rethink Sans, black header rule, spaced grey labels).
 **PDF speichern** opens the print dialog — choose *Als PDF speichern*, paper A4,
 margins *none*, background graphics on.
 

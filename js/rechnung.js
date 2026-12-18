@@ -15,7 +15,7 @@
     address: "Böblinger Str. 121\n70199 Stuttgart",
     email: "nathaliacuryde@gmail.com",
     phone: "+49 176 7015644",
-    web: "",
+    web: "nathaliacuryde-88.github.io/portfolio",
     taxId: "",
     vatId: "",
     bank: "",
@@ -103,10 +103,10 @@
   /* ---------- sheet ---------- */
   function renderSheet() {
     const p = state.profile, inv = cur(), t = totals(inv), c = inv.client;
-    const nameLines = esc(p.name).split(" ");
     const period = inv.periodFrom && inv.periodTo && inv.periodFrom !== inv.periodTo
       ? `${dateFmt(inv.periodFrom)} – ${dateFmt(inv.periodTo)}`
       : dateFmt(inv.periodTo || inv.periodFrom);
+    const cell = (label, value) => `<div><span class="lab">${label}</span><div class="val">${value}</div></div>`;
 
     const rows = inv.items.map((it, i) => {
       const q = parseNum(it.qty), pr = parseNum(it.price);
@@ -125,64 +125,64 @@
       : `<div class="tr"><span>Nettobetrag</span><span class="num">${eur(t.net)}</span></div>
          <div class="tr"><span>Umsatzsteuer ${inv.vatMode} %</span><span class="num">${eur(t.vat)}</span></div>`;
 
+    const contact = [p.email, p.phone, p.web].filter(Boolean).map(esc).join(" · ");
+
     $("#sheet").innerHTML = `
-      <div class="cols s-head">
-        <div class="name">${nameLines.join("<br>")}</div>
-        <div class="email">${esc(p.email).replace("@", "@<wbr>")}</div>
-        <div>${esc(p.phone)}${p.web ? `<br>${esc(p.web)}` : ""}</div>
-        <div class="pre">${esc(p.address)}</div>
+      <header class="s-bar">
+        <div class="who">${esc(p.name)}</div>
+        <span class="lab">Rechnung ${esc(inv.number)}</span>
+      </header>
+
+      <h1 class="s-hero">Rechnung <span class="mute">${ph(inv.number, "Nr.")}</span></h1>
+
+      <div class="s-meta">
+        ${cell("Rechnungsnummer", ph(inv.number, "Nr."))}
+        ${cell("Rechnungsdatum", ph(dateFmt(inv.date), "Datum"))}
+        ${cell("Leistungszeitraum", ph(period, "Zeitraum"))}
+        ${cell(p.vatId ? "Steuernr. · USt-IdNr." : "Steuernummer", ph(p.taxId, "Steuernummer") + (p.vatId ? `<br>${esc(p.vatId)}` : ""))}
       </div>
 
-      <div class="cols s-title">
-        <div class="title">Rechnung<br>Nr. ${ph(inv.number, "Nr.")}</div>
-        <dl class="meta" style="grid-column: 3 / span 2">
-          <dt>Rechnungsdatum</dt><dd>${ph(dateFmt(inv.date), "Datum")}</dd>
-          <dt>Leistungszeitraum</dt><dd>${ph(period, "Zeitraum")}</dd>
-          <dt>Steuernummer</dt><dd>${ph(p.taxId, "Steuernummer")}</dd>
-          ${p.vatId ? `<dt>USt-IdNr.</dt><dd>${esc(p.vatId)}</dd>` : ""}
-        </dl>
+      <div class="s-meta parties">
+        ${cell("Von", `<strong>${esc(p.name)}</strong><br><span class="pre">${esc(p.address)}</span>`)}
+        ${cell("An", `<strong>${ph(c.name, "Name / Firma")}</strong>${c.contact ? `<br>${esc(c.contact)}` : ""}<br><span class="pre">${ph(c.address, "Adresse")}</span>${c.vatId ? `<br><span class="mute">USt-IdNr. ${esc(c.vatId)}</span>` : ""}`)}
+        <div></div>
       </div>
 
-      <section class="cols s-sec">
-        <div class="lbl">Rechnungs-<br>empfänger</div>
-        <div class="c2">
-          <p><strong>${ph(c.name, "Name / Firma")}</strong>${c.contact ? `<br>${esc(c.contact)}` : ""}</p>
-          <p class="pre">${ph(c.address, "Adresse")}</p>
+      <table class="tbl">
+        <thead><tr>
+          <th class="pos"><span class="lab">Pos.</span></th>
+          <th><span class="lab">Leistungsbeschreibung</span></th>
+          <th class="num"><span class="lab">Menge</span></th>
+          <th class="num"><span class="lab">Einzelpreis</span></th>
+          <th class="num"><span class="lab">Gesamt</span></th>
+        </tr></thead>
+        <tbody>${rows}</tbody>
+      </table>
+      <div class="totals">
+        ${totalsHtml}
+        <div class="tr grand"><span class="lab">Rechnungsbetrag</span><span class="num amt">${eur(t.gross)}</span></div>
+      </div>
+      ${inv.vatMode === "kur" ? `<p class="vat-note">Gemäß § 19 UStG wird keine Umsatzsteuer berechnet.</p>` : ""}
+      ${inv.note ? `<p class="note pre">${esc(inv.note)}</p>` : ""}
+
+      <section class="s-pay">
+        <p class="due">Zahlbar innerhalb von ${parseInt(inv.dueDays, 10) || 0} Tagen nach Rechnungserhalt${inv.date ? `, spätestens bis ${dateFmt(addDays(inv.date, inv.dueDays))}` : ""}.</p>
+        <div class="s-meta">
+          ${cell("Kontoinhaber", ph(p.holder, "Kontoinhaber"))}
+          ${cell("IBAN", ph(ibanFmt(p.iban), "IBAN"))}
+          ${cell("BIC", ph(p.bic, "BIC"))}
+          ${cell("Bank", ph(p.bank, "Bank"))}
         </div>
-        <div class="c3">${c.vatId ? `<span class="mute">USt-IdNr.</span><br>${esc(c.vatId)}` : ""}</div>
       </section>
 
-      <section class="cols s-sec">
-        <div class="lbl">Leistungs-<br>beschreibung</div>
-        <div class="c24">
-          <table class="tbl">
-            <thead><tr><th class="pos">Pos.</th><th>Beschreibung</th><th class="num">Menge</th><th class="num">Einzelpreis</th><th class="num">Gesamt</th></tr></thead>
-            <tbody>${rows}</tbody>
-          </table>
-          <div class="totals">
-            ${totalsHtml}
-            <div class="tr grand"><span>Rechnungsbetrag</span><span class="num amt">${eur(t.gross)}</span></div>
-          </div>
-          ${inv.vatMode === "kur" ? `<p class="vat-note">Gemäß § 19 UStG wird keine Umsatzsteuer berechnet.</p>` : ""}
-          ${inv.note ? `<p class="note pre">${esc(inv.note)}</p>` : ""}
-        </div>
-      </section>
-
-      <section class="cols s-sec">
-        <div class="lbl">Zahlungs-<br>informationen</div>
-        <div class="c2">Zahlbar innerhalb von ${parseInt(inv.dueDays, 10) || 0} Tagen nach Rechnungserhalt${inv.date ? `, spätestens bis ${dateFmt(addDays(inv.date, inv.dueDays))}` : ""}.</div>
-        <div class="c3"><span class="mute">Kontoinhaber</span><br>${ph(p.holder, "Kontoinhaber")}${p.bank ? `<br><span class="mute">Bank</span><br>${esc(p.bank)}` : ""}</div>
-        <div class="c4"><span class="mute">IBAN</span><br>${ph(ibanFmt(p.iban), "IBAN")}${p.bic ? `<br><span class="mute">BIC</span><br>${esc(p.bic)}` : ""}</div>
-      </section>
+      <div class="s-thanks">
+        <p>${esc(p.thanks)}</p>
+        <p class="val" style="margin-top:3mm">${esc(p.name)}</p>
+      </div>
 
       <footer class="s-foot">
-        <div class="cols"><div class="thanks">${esc(p.thanks)}</div></div>
-        <div class="cols fine">
-          <div>${esc(p.name)}</div>
-          <div>${esc(String(p.address).replace(/\n/g, ", "))}</div>
-          <div>${p.taxId ? "St.-Nr. " + esc(p.taxId) : ""}</div>
-          <div>Rechnung ${esc(inv.number)}</div>
-        </div>
+        <span>${contact}</span>
+        <span>${p.taxId ? "Steuernummer " + esc(p.taxId) : ""}</span>
       </footer>`;
     fit();
   }
